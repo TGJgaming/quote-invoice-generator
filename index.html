@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quote &amp; PDF Invoice Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/print.css" media="print" />
+  <script src="js/calc.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/presets.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="top-bar no-print">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">JO</div>
+      <div>
+        <h1 class="app-title">Billing &amp; Quote Studio</h1>
+        <span id="save-indicator" class="save-indicator">Saved locally</span>
+      </div>
+    </div>
+
+    <div class="preset-group" role="group" aria-label="Sample presets">
+      <span class="group-label">Examples</span>
+      <button type="button" id="btn-preset-va" class="btn btn-pill">VA Retainer (USD)</button>
+      <button type="button" id="btn-preset-havenstay" class="btn btn-pill">HavenStay Group Stay (PHP)</button>
+      <button type="button" id="btn-preset-blank" class="btn btn-pill">Blank Sheet</button>
+    </div>
+
+    <div class="action-group">
+      <button type="button" id="btn-toggle-guides" class="btn btn-secondary" aria-pressed="false" title="Show 12mm print margin guides">
+        Margin Guides
+      </button>
+      <button type="button" id="btn-save-history" class="btn btn-secondary">Save Snapshot</button>
+      <button type="button" id="btn-open-history" class="btn btn-secondary">
+        History <span id="history-count" class="badge-count">0</span>
+      </button>
+      <button type="button" id="btn-export-pdf" class="btn btn-primary">Export PDF</button>
+    </div>
+  </header>
+
+  <nav id="mobile-view-tabs" class="mobile-tabs no-print" aria-label="View switcher">
+    <button type="button" id="mobile-tab-edit" class="mobile-tab is-active">Edit Document</button>
+    <button type="button" id="mobile-tab-preview" class="mobile-tab">Paper Preview</button>
+  </nav>
+
+  <main id="workspace" class="workspace view-edit">
+    <section class="editor-pane no-print" aria-label="Document Editor">
+      <form id="editor-form" autocomplete="off">
+        <!-- Document Type & Metadata -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Document</h2>
+            <div class="segmented" role="group" aria-label="Document mode">
+              <button type="button" id="mode-quote" class="seg-btn is-active" data-mode="quote">Quote</button>
+              <button type="button" id="mode-invoice" class="seg-btn" data-mode="invoice">Invoice</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Reference #</span>
+              <input type="text" id="input-ref" class="mono-input" placeholder="INV-2026-001" />
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="input-status">
+                <option value="Draft">Draft</option>
+                <option value="Sent">Sent</option>
+                <option value="Partial Paid">Partial Paid</option>
+                <option value="Paid">Paid</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Currency</span>
+              <select id="input-currency">
+                <option value="USD">USD ($)</option>
+                <option value="AUD">AUD (A$)</option>
+                <option value="PHP">PHP (₱)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Issue Date</span>
+              <input type="date" id="input-issue-date" />
+            </label>
+            <label class="field span-2">
+              <span id="due-date-label">Valid Until</span>
+              <input type="date" id="input-due-date" />
+            </label>
+          </div>
+        </div>
+
+        <!-- From (Sender) -->
+        <div class="card">
+          <div class="card-header">
+            <h2>From</h2>
+          </div>
+
+          <div class="logo-upload-row">
+            <label class="btn btn-sm btn-secondary logo-upload-label">
+              Upload Logo (PNG / SVG)
+              <input type="file" id="input-logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden />
+            </label>
+            <button type="button" id="btn-remove-logo" class="btn btn-sm btn-ghost-danger" hidden>Remove Logo</button>
+            <span id="logo-status" class="logo-status">No logo uploaded — using monogram</span>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Monogram</span>
+              <input type="text" id="sender-monogram" class="mono-input" maxlength="3" placeholder="JO" />
+            </label>
+            <label class="field">
+              <span>Name / Practice</span>
+              <input type="text" id="sender-name" placeholder="James Ong" />
+            </label>
+            <label class="field span-2">
+              <span>Role / Specialty</span>
+              <input type="text" id="sender-role" placeholder="Technical Virtual Assistant" />
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input type="email" id="sender-email" placeholder="james@studio.example" />
+            </label>
+            <label class="field">
+              <span>District / City</span>
+              <input type="text" id="sender-location" placeholder="Fairview, Quezon City" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Bill To (Client) -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Bill To</h2>
+          </div>
+
+          <div class="preset-bar">
+            <select id="client-preset-select" aria-label="Saved client presets">
+              <option value="">Load saved client...</option>
+            </select>
+            <button type="button" id="btn-save-client" class="btn btn-sm btn-secondary">Save Client</button>
+            <button type="button" id="btn-delete-client" class="btn btn-sm btn-ghost-danger" title="Delete selected client">Delete</button>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Client Name</span>
+              <input type="text" id="client-name" placeholder="Claire Bennett" />
+            </label>
+            <label class="field">
+              <span>Company</span>
+              <input type="text" id="client-company" placeholder="Bennett Advisory" />
+            </label>
+            <label class="field span-2">
+              <span>Client Email</span>
+              <input type="email" id="client-email" placeholder="claire@bennett.example" />
+            </label>
+            <label class="field span-2">
+              <span>Address (Street &amp; District)</span>
+              <textarea id="client-address" rows="2" placeholder="Flinders Street, Melbourne"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <!-- Line Items -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Line Items</h2>
+            <button type="button" id="btn-add-item" class="btn btn-sm btn-primary">+ Add Row</button>
+          </div>
+          <div id="line-items-editor" class="line-items-editor"></div>
+        </div>
+
+        <!-- Totals, Tax & Deposit -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Discount, Tax &amp; Deposit</h2>
+          </div>
+          <div class="grid-2">
+            <label class="field">
+              <span>Discount (%)</span>
+              <input type="number" id="input-discount" min="0" max="100" step="0.5" placeholder="0" />
+            </label>
+            <label class="field">
+              <span>Deposit / Paid</span>
+              <input type="number" id="input-deposit" min="0" step="0.01" placeholder="0.00" />
+            </label>
+            <label class="field">
+              <span>Tax Label</span>
+              <input type="text" id="input-tax-label" placeholder="Tax / GST" />
+            </label>
+            <label class="field">
+              <span>Tax Rate (%)</span>
+              <input type="number" id="input-tax" min="0" max="100" step="0.5" placeholder="0" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Payment Instructions, Notes & Signature -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Payment, Terms &amp; Sign-Off</h2>
+          </div>
+          <div class="grid-1">
+            <label class="field">
+              <span>Payment Instructions</span>
+              <textarea id="input-payment" rows="3" placeholder="Wise / Bank Transfer / GCash details..."></textarea>
+            </label>
+            <label class="field">
+              <span>Notes &amp; Terms</span>
+              <textarea id="input-notes" rows="2" placeholder="Payment due within 14 days."></textarea>
+            </label>
+            <label class="field">
+              <span>Authorized Signatory Line</span>
+              <input type="text" id="input-signature" placeholder="Prepared by James Ong — Technical VA" />
+            </label>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="preview-pane" aria-label="Live A4 Document Preview">
+      <div class="preview-wrapper">
+        <article id="paper-sheet" class="paper-sheet" aria-live="polite"></article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Saved History Drawer -->
+  <aside id="history-drawer" class="history-drawer no-print" aria-hidden="true" aria-label="Saved Document History">
+    <div class="drawer-backdrop" id="history-backdrop"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2>Saved History</h2>
+          <p class="drawer-sub">Stored locally in your browser</p>
+        </div>
+        <button type="button" id="btn-close-history" class="btn btn-sm btn-secondary" aria-label="Close history">Close</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </aside>
+
+  <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+</body>
+</html>

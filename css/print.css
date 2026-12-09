@@ -1,0 +1,70 @@
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+  }
+
+  .no-print,
+  .top-bar,
+  .mobile-tabs,
+  .editor-pane,
+  .history-drawer,
+  .toast-container {
+    display: none !important;
+  }
+
+  .workspace,
+  .workspace.view-edit,
+  .workspace.view-preview,
+  .preview-pane,
+  .preview-wrapper {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .paper-sheet {
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 270mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .paper-sheet.show-guides::after {
+    display: none !important;
+  }
+
+  .doc-table thead {
+    display: table-header-group;
+  }
+
+  .doc-table tr,
+  .doc-summary-row,
+  .doc-totals,
+  .doc-footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
